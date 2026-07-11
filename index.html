@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pahayag Cafe — Ang Pahayag ng Lasa | Batangas Barako Coffee House</title>
+<meta name="description" content="Pahayag Cafe: a declaration of Filipino coffee culture. 100% Batangas barako, home-style merienda, and a table always open. Order online or reserve today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,600&family=Special+Elite&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso: #1B1210;
+    --espresso-2: #241815;
+    --paper: #F3E9D8;
+    --paper-dim: #E9DCC4;
+    --red: #C81E2C;
+    --red-dim: #A11723;
+    --maroon: #6E0F1A;
+    --gold: #C89B3C;
+    --ink: #2A211D;
+    --line: rgba(243,233,216,0.14);
+    --shadow: 0 20px 60px rgba(0,0,0,0.45);
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--espresso);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--red);color:var(--paper);}
+
+  h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.01em;}
+  .stamp-font{font-family:'Special Elite',cursive;letter-spacing:0.08em;text-transform:uppercase;}
+
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .container{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  /* ---------- grain overlay ---------- */
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- loader / stamp intro ---------- */
+  #loader{
+    position:fixed;inset:0;z-index:9999;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .8s var(--ease), visibility .8s var(--ease);
+  }
+  #loader.done{opacity:0;visibility:hidden;}
+  .stamp-mark{
+    width:180px;height:180px;border-radius:50%;
+    border:4px solid var(--red);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    color:var(--red);
+    transform:scale(2.6) rotate(-18deg);
+    opacity:0;
+    animation:stampDown .55s .35s var(--ease) forwards;
+  }
+  .stamp-mark span{font-family:'Special Elite',cursive;letter-spacing:0.12em;font-size:12px;}
+  .stamp-mark strong{font-family:'Fraunces',serif;font-size:26px;font-weight:700;margin:4px 0;}
+  @keyframes stampDown{
+    0%{opacity:0;transform:scale(2.6) rotate(-18deg);}
+    55%{opacity:1;transform:scale(0.94) rotate(-8deg);}
+    75%{transform:scale(1.05) rotate(-10deg);}
+    100%{opacity:1;transform:scale(1) rotate(-9deg);}
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:500;
+    padding:22px 0;
+    transition:background .4s var(--ease), padding .4s var(--ease), border-color .4s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{
+    background:rgba(27,18,16,0.86);backdrop-filter:blur(14px);
+    padding:14px 0;border-bottom-color:var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:700;font-size:20px;}
+  .logo .dot{width:9px;height:9px;background:var(--red);border-radius:50%;}
+  .nav-links{display:flex;gap:36px;font-size:14px;font-weight:500;letter-spacing:0.02em;}
+  .nav-links a{position:relative;padding-bottom:4px;opacity:0.85;transition:opacity .3s;}
+  .nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1.5px;background:var(--red);transition:width .35s var(--ease);}
+  .nav-links a:hover{opacity:1;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    background:var(--red);color:var(--paper);padding:11px 22px;border-radius:2px;
+    font-size:13px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;
+    border:1px solid var(--red);transition:all .3s var(--ease);
+  }
+  .nav-cta:hover{background:transparent;color:var(--red);}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+  .burger span{width:24px;height:2px;background:var(--paper);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;position:relative;display:flex;align-items:center;
+    padding-top:110px;
+    background:
+      radial-gradient(ellipse 900px 500px at 80% 10%, rgba(200,30,44,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 10% 90%, rgba(110,15,26,0.25), transparent 60%),
+      var(--espresso);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;opacity:0.35;mask-image:radial-gradient(ellipse 800px 600px at 50% 30%, black, transparent);
+  }
+  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr 0.85fr;gap:40px;align-items:center;width:100%;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'Special Elite',cursive;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:22px;
+    opacity:0;animation:riseIn .8s .2s var(--ease) forwards;
+  }
+  .eyebrow::before{content:'';width:26px;height:1px;background:var(--gold);}
+  .hero h1{
+    font-size:clamp(48px,6.6vw,88px);line-height:0.98;font-weight:700;color:var(--paper);
+    opacity:0;animation:riseIn .9s .35s var(--ease) forwards;
+  }
+  .hero h1 em{font-style:italic;font-weight:500;color:var(--red);position:relative;}
+  .hero p.lede{
+    max-width:480px;margin-top:26px;font-size:17px;line-height:1.7;color:rgba(243,233,216,0.72);
+    opacity:0;animation:riseIn .9s .5s var(--ease) forwards;
+  }
+  .hero-ctas{display:flex;gap:16px;margin-top:38px;opacity:0;animation:riseIn .9s .65s var(--ease) forwards;}
+  .btn{
+    padding:16px 30px;border-radius:2px;font-size:14px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:10px;transition:all .35s var(--ease);cursor:pointer;border:1px solid transparent;
+  }
+  .btn-primary{background:var(--red);color:var(--paper);box-shadow:0 8px 24px rgba(200,30,44,0.35);}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(200,30,44,0.5);}
+  .btn-outline{border-color:rgba(243,233,216,0.35);color:var(--paper);}
+  .btn-outline:hover{border-color:var(--paper);background:rgba(243,233,216,0.06);}
+
+  @keyframes riseIn{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+  .hero-seal{
+    position:relative;perspective:900px;opacity:0;animation:sealIn 1.1s .5s var(--ease) forwards;
+    display:flex;align-items:center;justify-content:center;
+  }
+  @keyframes sealIn{from{opacity:0;transform:scale(0.7) rotate(-25deg);}to{opacity:1;transform:scale(1) rotate(-8deg);}}
+  .seal{width:min(340px,80%);aspect-ratio:1;transform-style:preserve-3d;animation:sealFloat 7s ease-in-out infinite;}
+  @keyframes sealFloat{0%,100%{transform:rotate(-8deg) translateY(0);}50%{transform:rotate(-6deg) translateY(-14px);}}
+  .steam{position:absolute;bottom:8%;left:50%;width:3px;height:60px;background:linear-gradient(to top, rgba(243,233,216,0.5), transparent);border-radius:4px;filter:blur(2px);}
+  .steam:nth-child(1){transform:translateX(-38px);animation:steamRise 4s ease-in-out infinite;}
+  .steam:nth-child(2){transform:translateX(0);animation:steamRise 4s ease-in-out .8s infinite;}
+  .steam:nth-child(3){transform:translateX(38px);animation:steamRise 4s ease-in-out 1.6s infinite;}
+  @keyframes steamRise{0%{opacity:0;transform:translateY(0) translateX(var(--x,0));}30%{opacity:0.6;}100%{opacity:0;transform:translateY(-90px) translateX(calc(var(--x,0) + 12px));}}
+
+  .scroll-cue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0.55;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-family:'Special Elite',cursive;z-index:2;}
+  .scroll-cue .line{width:1px;height:34px;background:var(--paper);animation:scrollLine 1.8s ease-in-out infinite;}
+  @keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+  /* ---------- torn divider ---------- */
+  .torn{height:44px;width:100%;
+    background:var(--espresso);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L40 22 L80 6 L120 26 L160 4 L200 20 L240 8 L280 24 L320 6 L360 18 L400 4 L440 22 L480 10 L520 26 L560 6 L600 20 L640 8 L680 24 L720 4 L760 18 L800 8 L840 24 L880 6 L920 20 L960 4 L1000 22 L1040 8 L1080 24 L1120 6 L1160 20 L1200 10 L1200 44 L0 44 Z'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L40 22 L80 6 L120 26 L160 4 L200 20 L240 8 L280 24 L320 6 L360 18 L400 4 L440 22 L480 10 L520 26 L560 6 L600 20 L640 8 L680 24 L720 4 L760 18 L800 8 L840 24 L880 6 L920 20 L960 4 L1000 22 L1040 8 L1080 24 L1120 6 L1160 20 L1200 10 L1200 44 L0 44 Z'/%3E%3C/svg%3E");
+    -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  }
+
+  /* ---------- trust strip ---------- */
+  .trust{background:var(--maroon);padding:18px 0;overflow:hidden;border-top:1px solid rgba(243,233,216,0.1);border-bottom:1px solid rgba(243,233,216,0.1);}
+  .trust-track{display:flex;gap:64px;white-space:nowrap;animation:marquee 26s linear infinite;width:max-content;}
+  @keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .trust-item{font-family:'Special Elite',cursive;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;display:flex;align-items:center;gap:10px;}
+  .trust-item .stars{color:var(--gold);letter-spacing:2px;}
+
+  /* ---------- section shell ---------- */
+  section{position:relative;padding:120px 0;}
+  .kicker{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .kicker .num{font-family:'Special Elite',cursive;color:var(--red);font-size:13px;letter-spacing:0.1em;}
+  .kicker .rule{flex:1;height:1px;background:var(--line);}
+  .kicker .label{font-family:'Special Elite',cursive;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);}
+  h2.section-title{font-size:clamp(32px,4.2vw,52px);font-weight:600;line-height:1.05;max-width:700px;}
+  .section-sub{max-width:560px;color:rgba(243,233,216,0.65);font-size:16px;line-height:1.7;margin-top:18px;}
+
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease), transform .9s var(--ease);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ---------- story ---------- */
+  .story-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:70px;align-items:center;margin-top:60px;}
+  .story-frame{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/5;box-shadow:var(--shadow);}
+  .story-frame img{width:100%;height:100%;object-fit:cover;filter:sepia(0.15) saturate(1.05);}
+  .story-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg, rgba(200,30,44,0.15), rgba(27,18,16,0.4));mix-blend-mode:multiply;}
+  .story-badge{
+    position:absolute;bottom:-22px;right:-22px;width:120px;height:120px;background:var(--red);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Special Elite',cursive;
+    font-size:11px;letter-spacing:0.06em;text-transform:uppercase;line-height:1.4;box-shadow:0 12px 30px rgba(200,30,44,0.4);
+    transform:rotate(-10deg);
+  }
+  .story-copy p{color:rgba(243,233,216,0.72);line-height:1.85;font-size:16.5px;margin-bottom:18px;}
+  .story-copy strong{color:var(--paper);font-weight:600;}
+  .signature-line{margin-top:28px;font-family:'Fraunces',serif;font-style:italic;font-size:20px;color:var(--gold);}
+
+  /* ---------- menu ---------- */
+  .menu-tabs{display:flex;gap:10px;margin:50px 0 40px;flex-wrap:wrap;}
+  .tab{padding:10px 20px;border:1px solid var(--line);border-radius:2px;font-size:13px;letter-spacing:0.03em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:all .3s;}
+  .tab.active,.tab:hover{background:var(--red);border-color:var(--red);}
+  .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  .card{
+    background:linear-gradient(180deg, rgba(243,233,216,0.05), rgba(243,233,216,0.02));
+    border:1px solid var(--line);border-radius:6px;padding:30px 26px;
+    transform-style:preserve-3d;transition:border-color .4s, box-shadow .4s;
+    position:relative;overflow:hidden;
+  }
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);}
+  .card:hover::before{transform:scaleX(1);}
+  .card:hover{border-color:rgba(200,30,44,0.4);box-shadow:0 24px 50px rgba(0,0,0,0.35);}
+  .card .tag{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);}
+  .card h3{font-size:23px;margin:10px 0 10px;}
+  .card p{font-size:14.5px;color:rgba(243,233,216,0.6);line-height:1.65;min-height:66px;}
+  .card .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);}
+  .card .price{font-family:'Fraunces',serif;font-size:22px;color:var(--red);}
+  .card .add{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s;}
+  .card:hover .add{background:var(--red);border-color:var(--red);}
+
+  /* ---------- why us ---------- */
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin-top:56px;border:1px solid var(--line);}
+  .why-item{background:var(--espresso);padding:40px 30px;transition:background .4s;}
+  .why-item:hover{background:var(--espresso-2);}
+  .why-item .num{font-family:'Special Elite',cursive;color:var(--red);font-size:13px;}
+  .why-item h4{font-size:19px;margin:16px 0 10px;}
+  .why-item p{font-size:14px;color:rgba(243,233,216,0.6);line-height:1.6;}
+
+  /* ---------- gallery ---------- */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:160px;gap:12px;margin-top:56px;}
+  .g-item{position:relative;overflow:hidden;border-radius:4px;cursor:pointer;}
+  .g-item:nth-child(1){grid-column:span 2;grid-row:span 2;}
+  .g-item:nth-child(4){grid-row:span 2;}
+  .g-item img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease), filter .5s;filter:grayscale(0.4) brightness(0.85);}
+  .g-item:hover img{transform:scale(1.08);filter:grayscale(0) brightness(1);}
+  .g-item::after{content:attr(data-label);position:absolute;left:14px;bottom:14px;font-family:'Special Elite',cursive;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;opacity:0;transform:translateY(8px);transition:all .35s;}
+  .g-item:hover::after{opacity:1;transform:translateY(0);}
+
+  /* ---------- testimonials ---------- */
+  .testi-wrap{max-width:780px;margin:60px auto 0;text-align:center;position:relative;min-height:220px;}
+  .testi{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease);}
+  .testi.active{opacity:1;position:relative;}
+  .testi .stars{color:var(--gold);letter-spacing:4px;margin-bottom:22px;}
+  .testi blockquote{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(20px,2.6vw,28px);line-height:1.5;color:var(--paper);}
+  .testi cite{display:block;margin-top:24px;font-family:'Special Elite',cursive;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);font-style:normal;}
+  .testi-dots{display:flex;gap:10px;justify-content:center;margin-top:36px;}
+  .testi-dots button{width:8px;height:8px;border-radius:50%;background:var(--line);border:none;cursor:pointer;transition:all .3s;}
+  .testi-dots button.active{background:var(--red);width:22px;border-radius:4px;}
+
+  /* ---------- location ---------- */
+  .loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:56px;align-items:stretch;}
+  .loc-card{background:var(--espresso-2);border:1px solid var(--line);border-radius:6px;padding:44px;}
+  .loc-card h3{font-size:24px;margin-bottom:22px;}
+  .hours-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14.5px;}
+  .hours-row span:first-child{color:rgba(243,233,216,0.55);font-family:'Special Elite',cursive;font-size:12px;letter-spacing:0.05em;}
+  .map-frame{border-radius:6px;overflow:hidden;border:1px solid var(--line);position:relative;min-height:100%;background:
+    linear-gradient(135deg, rgba(200,30,44,0.18), rgba(110,15,26,0.3)), var(--espresso-2);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  }
+  .pin{width:44px;height:44px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg);animation:pinBounce 2.4s ease-in-out infinite;box-shadow:0 10px 24px rgba(200,30,44,0.5);}
+  @keyframes pinBounce{0%,100%{transform:rotate(-45deg) translateY(0);}50%{transform:rotate(-45deg) translateY(-10px);}}
+
+  /* ---------- newsletter ---------- */
+  .newsletter{background:linear-gradient(120deg, var(--maroon), var(--red-dim) 60%, var(--red));text-align:center;padding:100px 0;}
+  .newsletter h2{font-size:clamp(30px,4vw,46px);max-width:640px;margin:0 auto 16px;}
+  .newsletter p{max-width:500px;margin:0 auto 36px;color:rgba(243,233,216,0.85);font-size:16px;}
+  .n-form{display:flex;max-width:440px;margin:0 auto;gap:0;border:1px solid rgba(243,233,216,0.4);border-radius:2px;overflow:hidden;}
+  .n-form input{flex:1;background:transparent;border:none;padding:16px 18px;color:var(--paper);font-size:14px;outline:none;}
+  .n-form input::placeholder{color:rgba(243,233,216,0.5);}
+  .n-form button{background:var(--paper);color:var(--maroon);border:none;padding:16px 26px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;transition:background .3s;}
+  .n-form button:hover{background:var(--gold);}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--espresso-2);padding:70px 0 30px;}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:50px;}
+  .foot-logo{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-bottom:14px;}
+  .foot-grid p{color:rgba(243,233,216,0.55);font-size:14px;line-height:1.7;max-width:280px;}
+  .foot-col h5{font-family:'Special Elite',cursive;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+  .foot-col a{display:block;font-size:14px;color:rgba(243,233,216,0.7);margin-bottom:12px;transition:color .3s;}
+  .foot-col a:hover{color:var(--red);}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:60px;padding-top:26px;border-top:1px solid var(--line);font-size:12.5px;color:rgba(243,233,216,0.4);flex-wrap:wrap;gap:12px;}
+  .socials{display:flex;gap:14px;}
+  .socials a{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+  .socials a:hover{border-color:var(--red);background:var(--red);}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:980px){
+    .nav-links,.nav-cta{display:none;}
+    .burger{display:flex;}
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-seal{order:-1;max-width:260px;margin:0 auto;}
+    .story-grid,.loc-grid{grid-template-columns:1fr;}
+    .menu-grid{grid-template-columns:repeat(2,1fr);}
+    .why-grid{grid-template-columns:repeat(2,1fr);}
+    .gallery{grid-template-columns:repeat(2,1fr);}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:600px){
+    section{padding:80px 0;}
+    .menu-grid{grid-template-columns:1fr;}
+    .why-grid{grid-template-columns:1fr;}
+    .n-form{flex-direction:column;}
+    .foot-grid{grid-template-columns:1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div id="loader">
+  <div class="stamp-mark">
+    <span>Official</span>
+    <strong>PAHAYAG</strong>
+    <span>Est. 2019</span>
+  </div>
+</div>
+
+<header id="siteHeader">
+  <div class="container">
+    <nav>
+      <a href="#" class="logo"><span class="dot"></span> Pahayag Cafe</a>
+      <div class="nav-links">
+        <a href="#kwento">Ang Kwento</a>
+        <a href="#menu">Menu</a>
+        <a href="#bakit">Why Us</a>
+        <a href="#lugar">Visit</a>
+        <a href="#testimonials">Reviews</a>
+      </div>
+      <a href="#order" class="nav-cta">Order Now</a>
+      <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">A Public Notice, Est. 2019</div>
+      <h1>Ang Pahayag<br>ay <em>Sinusulat</em><br>sa Kape.</h1>
+      <p class="lede">Every cup at Pahayag is a declaration — 100% Batangas barako, roasted small-batch, served in a room built for long conversations and louder opinions.</p>
+      <div class="hero-ctas">
+        <a href="#menu" class="btn btn-primary">Basahin ang Menu →</a>
+        <a href="#lugar" class="btn btn-outline">Reserve a Table</a>
+      </div>
+    </div>
+    <div class="hero-seal">
+      <svg class="seal" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="150" cy="150" r="140" stroke="#C81E2C" stroke-width="3" stroke-dasharray="4 6"/>
+        <circle cx="150" cy="150" r="118" stroke="#C81E2C" stroke-width="1.5"/>
+        <path id="circlePath" d="M 150,32 A 118,118 0 1 1 149.9,32" fill="none"/>
+        <text font-family="Special Elite, cursive" font-size="13" letter-spacing="3" fill="#C89B3C">
+          <textPath href="#circlePath" startOffset="2%">PAHAYAG CAFE • KAPENG BARAKO • BATANGAS •</textPath>
+        </text>
+        <text x="150" y="140" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="44" fill="#F3E9D8">P</text>
+        <text x="150" y="178" text-anchor="middle" font-family="Special Elite, cursive" font-size="11" letter-spacing="2" fill="#F3E9D8" opacity="0.7">SINCE 2019</text>
+      </svg>
+      <div class="steam" style="--x:-6px"></div>
+      <div class="steam" style="--x:4px"></div>
+      <div class="steam" style="--x:-2px"></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
+</section>
+<div class="torn"></div>
+
+<!-- TRUST STRIP -->
+<div class="trust">
+  <div class="trust-track" id="trustTrack">
+    <span class="trust-item"><span class="stars">★★★★★</span> 4.9 on Google — 1,240+ Reviews</span>
+    <span class="trust-item">☕ 100% Batangas Barako Beans</span>
+    <span class="trust-item">🏆 Best New Café, Manila Weekend 2023</span>
+    <span class="trust-item">📍 3 Branches Across Metro Manila</span>
+    <span class="trust-item">🌱 Locally Sourced, Family Farmed</span>
+    <span class="trust-item"><span class="stars">★★★★★</span> 4.9 on Google — 1,240+ Reviews</span>
+    <span class="trust-item">☕ 100% Batangas Barako Beans</span>
+    <span class="trust-item">🏆 Best New Café, Manila Weekend 2023</span>
+    <span class="trust-item">📍 3 Branches Across Metro Manila</span>
+    <span class="trust-item">🌱 Locally Sourced, Family Farmed</span>
+  </div>
+</div>
+
+<!-- STORY -->
+<section id="kwento">
+  <div class="container">
+    <div class="kicker reveal"><span class="num">ARTICLE I</span><div class="rule"></div><span class="label">Ang Kwento</span></div>
+    <h2 class="section-title reveal">A café built on the idea that coffee should say something.</h2>
+
+    <div class="story-grid">
+      <div class="story-frame reveal">
+        <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?q=80&w=1000&auto=format&fit=crop" alt="Pahayag Cafe interior with warm red lighting and barista at work">
+        <div class="story-badge">Batangas<br>Grown<br>Since '19</div>
+      </div>
+      <div class="story-copy reveal">
+        <p>Pahayag started in 2019 above a print shop in Batangas, where the owner's lola once ran a small karinderya. <strong>"Pahayag"</strong> means declaration — and that's what this place has always been: a spot where the coffee is strong enough, and the tables close enough, that people actually talk.</p>
+        <p>We roast barako in small batches, keep the merienda menu close to home recipes, and treat every regular like they've got a permanent seat with their name on it. No corporate playbook — just good beans, honest prices, and a room that gets a little loud by 7pm.</p>
+        <p class="signature-line">— Still family-run. Still loud. Still ours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" style="background:var(--espresso-2);">
+  <div class="container">
+    <div class="kicker reveal"><span class="num">ARTICLE II</span><div class="rule"></div><span class="label">Ang Pahayag ng Lasa</span></div>
+    <h2 class="section-title reveal">Today's declarations, freshly brewed.</h2>
+    <p class="section-sub reveal">Our menu changes with the season, but the essentials never do — bold barako, honest merienda, and desserts worth the extra 20 minutes at the table.</p>
+
+    <div class="menu-tabs reveal">
+      <div class="tab active">Barako Brews</div>
+      <div class="tab">Merienda</div>
+      <div class="tab">Rice Meals</div>
+      <div class="tab">Sweets</div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="card reveal">
+        <span class="tag">Signature</span>
+        <h3>Barako Manifesto</h3>
+        <p>Double shot of Batangas barako over condensed milk ice, finished with a smoked salt rim.</p>
+        <div class="price-row"><span class="price">₱165</span><span class="add">+</span></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Classic</span>
+        <h3>Kapeng Barako Hapon</h3>
+        <p>Traditional drip barako, served black in a tin cup the way it's been poured since '19.</p>
+        <div class="price-row"><span class="price">₱95</span><span class="add">+</span></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Merienda</span>
+        <h3>Kesong Puti Toast</h3>
+        <p>Charred sourdough, whipped white cheese, calamansi honey drizzle, cracked pepper.</p>
+        <div class="price-row"><span class="price">₱145</span><span class="add">+</span></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Rice Meal</span>
+        <h3>Tapa Silog Declaration</h3>
+        <p>House-cured beef tapa, garlic rice, sunny-side egg, atchara on the side.</p>
+        <div class="price-row"><span class="price">₱195</span><span class="add">+</span></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Sweets</span>
+        <h3>Leche Flan Latte</h3>
+        <p>Espresso poured over house leche flan foam — dessert and coffee in one cup.</p>
+        <div class="price-row"><span class="price">₱175</span><span class="add">+</span></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Bestseller</span>
+        <h3>Ube Halaya Cheesecake</h3>
+        <p>Baked ube cheesecake, purple yam glaze, toasted pinipig crumble.</p>
+        <div class="price-row"><span class="price">₱155</span><span class="add">+</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="bakit">
+  <div class="container">
+    <div class="kicker reveal"><span class="num">ARTICLE III</span><div class="rule"></div><span class="label">Bakit Kami</span></div>
+    <h2 class="section-title reveal">Four reasons regulars keep coming back.</h2>
+
+    <div class="why-grid">
+      <div class="why-item reveal"><span class="num">01</span><h4>Direct-Trade Barako</h4><p>Sourced straight from three Batangas farms — no middlemen, fair pricing, full transparency on origin.</p></div>
+      <div class="why-item reveal"><span class="num">02</span><h4>Roasted Weekly</h4><p>Small batches roasted every Tuesday so what's in your cup was beans a week ago, not a year ago.</p></div>
+      <div class="why-item reveal"><span class="num">03</span><h4>Made For Staying</h4><p>Free wifi, real outlets at every table, and a no-rush policy — your table is yours for as long as you need.</p></div>
+      <div class="why-item reveal"><span class="num">04</span><h4>Home-Style Kitchen</h4><p>Recipes passed down, not focus-grouped. If lola wouldn't serve it, it's not on the menu.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section style="background:var(--espresso-2);">
+  <div class="container">
+    <div class="kicker reveal"><span class="num">ARTICLE IV</span><div class="rule"></div><span class="label">Sa Loob ng Pahayag</span></div>
+    <h2 class="section-title reveal">A room built for long afternoons.</h2>
+
+    <div class="gallery">
+      <div class="g-item reveal" data-label="The Main Room"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1200&auto=format&fit=crop" alt="Main seating area at Pahayag Cafe"></div>
+      <div class="g-item reveal" data-label="Barako, Poured"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=800&auto=format&fit=crop" alt="Pour-over barako coffee being made"></div>
+      <div class="g-item reveal" data-label="Merienda Hour"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=800&auto=format&fit=crop" alt="Filipino merienda spread on wooden table"></div>
+      <div class="g-item reveal" data-label="The Roastery"><img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?q=80&w=800&auto=format&fit=crop" alt="Coffee beans roasting"></div>
+      <div class="g-item reveal" data-label="Corner Table"><img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=800&auto=format&fit=crop" alt="Cozy corner seating with red accent lighting"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="kicker reveal" style="justify-content:center;"><span class="num">ARTICLE V</span><div class="rule"></div><span class="label">Mga Saksi</span></div>
+    <h2 class="section-title reveal" style="margin:0 auto;text-align:center;">What the regulars are saying.</h2>
+
+    <div class="testi-wrap reveal">
+      <div class="testi active">
+        <div class="stars">★★★★★</div>
+        <blockquote>"The barako here actually tastes like Batangas — not the watered-down version every mall café sells. I've switched my whole team's Friday meeting here."</blockquote>
+        <cite>— Marco Villanueva, Regular Since 2021</cite>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Best kesong puti toast in Manila, full stop. My laptop and I have a standing reservation at the corner table."</blockquote>
+        <cite>— Anna Reyes, Freelance Writer</cite>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <blockquote>"It's rare to find a place this warm that still takes the coffee seriously. Pahayag does both without trying too hard."</blockquote>
+        <cite>— Julian Cruz, Food Blogger</cite>
+      </div>
+    </div>
+    <div class="testi-dots" id="testiDots"></div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="lugar" style="background:var(--espresso-2);">
+  <div class="container">
+    <div class="kicker reveal"><span class="num">ARTICLE VI</span><div class="rule"></div><span class="label">Pumunta Ka</span></div>
+    <h2 class="section-title reveal">Find your table.</h2>
+
+    <div class="loc-grid">
+      <div class="loc-card reveal">
+        <h3>Poblacion Flagship</h3>
+        <div class="hours-row"><span>MON – FRI</span><span>7:00 AM – 10:00 PM</span></div>
+        <div class="hours-row"><span>SAT – SUN</span><span>7:00 AM – 11:00 PM</span></div>
+        <div class="hours-row"><span>ADDRESS</span><span>142 Kalayaan Ave, Batangas City</span></div>
+        <div class="hours-row" style="border-bottom:none;"><span>PHONE</span><span>+63 917 000 1234</span></div>
+        <a href="#order" class="btn btn-primary" style="margin-top:26px;width:100%;justify-content:center;">Reserve This Table</a>
+      </div>
+      <div class="map-frame reveal">
+        <div class="pin"></div>
+        <span class="stamp-font" style="font-size:12px;opacity:0.7;">142 Kalayaan Ave, Batangas City</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="order">
+  <div class="container">
+    <h2 class="reveal">Sumali sa Kilusan.</h2>
+    <p class="reveal">Join the mailing list for weekly-roast drops, new menu declarations, and first access to seasonal specials.</p>
+    <form class="n-form reveal" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Salamat! ✓';">
+      <input type="email" placeholder="you@email.com" required>
+      <button type="submit">Sign Me Up</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">Pahayag Cafe</div>
+        <p>A declaration of Filipino coffee culture, brewed daily in Batangas City since 2019. Home-roasted barako, home-cooked merienda, always a table open.</p>
+        <div class="socials" style="margin-top:24px;">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Facebook">FB</a>
+          <a href="#" aria-label="TikTok">TT</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Explore</h5>
+        <a href="#kwento">Ang Kwento</a>
+        <a href="#menu">Full Menu</a>
+        <a href="#bakit">Why Pahayag</a>
+        <a href="#testimonials">Reviews</a>
+      </div>
+      <div class="foot-col">
+        <h5>Visit</h5>
+        <a href="#lugar">Poblacion Flagship</a>
+        <a href="#lugar">Nasugbu Branch</a>
+        <a href="#lugar">Lipa Branch</a>
+        <a href="#order">Reserve a Table</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contact</h5>
+        <a href="mailto:hello@pahayagcafe.ph">hello@pahayagcafe.ph</a>
+        <a href="tel:+639170001234">+63 917 000 1234</a>
+        <a href="#order">Order Online</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Pahayag Cafe. All declarations reserved.</span>
+      <span>Batangas City, Philippines</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // loader
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('done'), 1100);
+  });
+
+  // header scroll state
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 3D tilt on menu cards
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // menu tabs (visual only)
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // testimonial rotation
+  const testis = document.querySelectorAll('.testi');
+  const dotsWrap = document.getElementById('testiDots');
+  testis.forEach((_, i) => {
+    const b = document.createElement('button');
+    if(i===0) b.classList.add('active');
+    b.addEventListener('click', () => showTesti(i));
+    dotsWrap.appendChild(b);
+  });
+  let testiIndex = 0;
+  function showTesti(i){
+    testis.forEach(t => t.classList.remove('active'));
+    dotsWrap.querySelectorAll('button').forEach(d => d.classList.remove('active'));
+    testis[i].classList.add('active');
+    dotsWrap.children[i].classList.add('active');
+    testiIndex = i;
+  }
+  setInterval(() => { showTesti((testiIndex + 1) % testis.length); }, 5000);
+
+  // mobile burger -> simple toggle of nav-links display
+  const burger = document.querySelector('.burger');
+  const navLinks = document.querySelector('.nav-links');
+  burger.addEventListener('click', () => {
+    const open = navLinks.style.display === 'flex';
+    navLinks.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:fixed;top:70px;right:20px;background:#1B1210;border:1px solid rgba(243,233,216,0.14);padding:20px 28px;border-radius:6px;gap:18px;z-index:600;';
+  });
+</script>
+</body>
+</html>
